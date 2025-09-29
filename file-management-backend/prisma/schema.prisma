@@ -1,0 +1,56 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  files     File[]
+  createdAt DateTime @default(now())
+  role      String   @default("user") // user | admin 
+
+  AuditLog AuditLog[]
+}
+
+model File {
+  id               Int      @id @default(autoincrement())
+  filename         String
+  filepath         String   // path on disk
+  fileType         String
+  size             Int
+  status           String   @default("pending") // pending | processing | done | failed
+  extractedResult  Json?    // extracted text / parsed JSON / CSV summary
+  errorMessage     String? 
+  userId           Int
+  user             User     @relation(fields: [userId], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  logs             FileLog[]
+}
+
+model FileLog {
+  id        Int      @id @default(autoincrement())
+  file      File     @relation(fields: [fileId], references: [id])
+  fileId    Int
+  level     String   // info | error
+  message   String
+  meta      Json?
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String
+  method    String
+  route     String
+  timestamp DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+}
+

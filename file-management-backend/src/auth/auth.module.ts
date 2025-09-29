@@ -1,0 +1,20 @@
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+import { Module } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { AuthController } from './auth.controller';
+import { JwtModule } from '@nestjs/jwt';
+import { JuthGuard } from './auth.guard';
+
+@Module({
+  imports: [
+    JwtModule.register({
+      global: true,
+      secret: process.env.JWT_ACCESS_SECRET as string,
+      signOptions: { expiresIn: process.env.JWT_ACCESS_EXPIRES as string },
+    }),
+  ],
+  exports: [JwtModule],
+  controllers: [AuthController],
+  providers: [AuthService, { provide: 'APP_GUARD', useClass: JuthGuard }],
+})
+export class AuthModule {}
